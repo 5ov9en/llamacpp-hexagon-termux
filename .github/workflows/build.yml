@@ -52,6 +52,16 @@ jobs:
           path: llama.cpp
           fetch-depth: 1
 
+      - name: Restrict Hexagon build to v75
+        working-directory: llama.cpp
+        run: |
+          set -euo pipefail
+          FILE=ggml/src/ggml-hexagon/CMakeLists.txt
+          sed -i -E '/^build_htp_skel\(v(73|79|81|85)\)/d' "$FILE"
+          grep '^build_htp_skel(' "$FILE"
+          test "$(grep -c '^build_htp_skel(' "$FILE")" -eq 1
+          grep -Fx 'build_htp_skel(v75)' "$FILE"
+
       - name: Log in to GHCR
         uses: docker/login-action@v3
         with:
